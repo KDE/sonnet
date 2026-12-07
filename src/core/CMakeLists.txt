@@ -38,7 +38,8 @@ target_sources(KF6SonnetCore PRIVATE
 # create trigrams file + add trigrams resource
 if (TARGET KF6::parsetrigrams)
     add_custom_command(OUTPUT "${PROJECT_BINARY_DIR}/data/trigrams.map"
-                       COMMAND KF6::parsetrigrams "${PROJECT_SOURCE_DIR}/data/trigrams" > "${PROJECT_BINARY_DIR}/data/trigrams.map")
+                       COMMAND KF6::parsetrigrams "${PROJECT_SOURCE_DIR}/data/trigrams" > "${PROJECT_BINARY_DIR}/data/trigrams.map"
+                       DEPENDS KF6::parsetrigrams)
     configure_file(${PROJECT_SOURCE_DIR}/data/trigrams.qrc.in "${PROJECT_BINARY_DIR}/data/trigrams.qrc" @ONLY)
     target_sources(KF6SonnetCore PRIVATE "${PROJECT_BINARY_DIR}/data/trigrams.qrc")
 endif()
