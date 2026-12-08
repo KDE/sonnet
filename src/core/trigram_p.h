@@ -29,13 +29,13 @@ public:
     {
     }
 
-    [[nodiscard]] std::strong_ordering operator<=>(const Trigram &other) const
+    [[nodiscard]] constexpr std::strong_ordering operator<=>(const Trigram &other) const
     {
-        return QStringView(trigram) <=> QStringView(other.trigram);
+        return std::tie(trigram[0], trigram[1], trigram[2]) <=> std::tie(other.trigram[0], other.trigram[1], other.trigram[2]);
     }
-    [[nodiscard]] bool operator==(const Trigram &other) const
+    [[nodiscard]] constexpr bool operator==(const Trigram &other) const
     {
-        return QStringView(trigram) == QStringView(other.trigram);
+        return std::tie(trigram[0], trigram[1], trigram[2]) == std::tie(other.trigram[0], other.trigram[1], other.trigram[2]);
     }
 
     constexpr operator QStringView() const
