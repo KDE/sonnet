@@ -8,7 +8,6 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 
-#include "guesslanguage.h"
 #include "trigramtokenizer_p.h"
 
 #include <QDebug>
@@ -60,7 +59,7 @@ int main(int argc, char *argv[])
     qDebug() << "Weeding out...";
 
     auto i = orderedTrigrams.begin();
-    while (orderedTrigrams.size() > Sonnet::MAXGRAMS) {
+    while (orderedTrigrams.size() > Sonnet::TrigramModel::Size) {
         i = orderedTrigrams.erase(i);
     }
     qDebug() << "Weeded!";

@@ -649,8 +649,8 @@ void GuessLanguagePrivate::loadModels()
     // Sanity check
     QSet<QString> availableLanguages;
     for (const auto &[language, model] : s_knownModels.asKeyValueRange()) {
-        if (model.size() < MAXGRAMS) {
-            qCWarning(SONNET_LOG_CORE) << language << "is has only" << model.size() << "trigrams, expected" << MAXGRAMS;
+        if (model.size() < TrigramModel::Size) {
+            qCWarning(SONNET_LOG_CORE) << language << "is has only" << model.size() << "trigrams, expected" << TrigramModel::Size;
         }
         availableLanguages.insert(language);
     }
@@ -734,7 +734,7 @@ QStringList GuessLanguagePrivate::guessFromTrigrams(const QString &sample, const
     }
 
     // Skip if either no results or best result is completely unknown (distance >= maxdistance)
-    if (scores.isEmpty() || scores.firstKey() >= MAXGRAMS * sampleTrigrams.size()) {
+    if (scores.isEmpty() || scores.firstKey() >= TrigramModel::Size * sampleTrigrams.size()) {
         qCDebug(SONNET_LOG_CORE) << "No scores for" << sample;
         return ret;
     }
@@ -806,10 +806,10 @@ int GuessLanguagePrivate::distance(const QList<Trigram> &model, const TrigramMod
         if (val != -1) {
             dist += qAbs(++counter - val);
         } else {
-            dist += MAXGRAMS;
+            dist += TrigramModel::Size;
         }
 
-        if (counter == (MAXGRAMS - 1)) {
+        if (counter == (TrigramModel::Size - 1)) {
             break;
         }
     }
