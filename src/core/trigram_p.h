@@ -79,6 +79,8 @@ public:
 class TrigramModel
 {
 public:
+    static constexpr inline auto Size = 300;
+
     [[nodiscard]] int16_t weight(Trigram t) const
     {
         auto it = std::ranges::lower_bound(m_model, t, {}, [](auto &&w) {
