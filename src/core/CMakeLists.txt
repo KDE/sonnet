@@ -33,6 +33,7 @@ target_sources(KF6SonnetCore PRIVATE
     textbreaks_p.h
     tokenizer.cpp
     tokenizer_p.h
+    trigram.cpp
 )
 
 # create trigrams file + add trigrams resource

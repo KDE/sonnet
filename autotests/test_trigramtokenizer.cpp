@@ -3,6 +3,7 @@
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
 
+#include "../src/core/trigram.cpp"
 #include "../src/core/trigramtokenizer_p.h"
 
 #include <QDebug>

@@ -10,6 +10,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 
+#include "../src/core/trigram_p.h"
+
 #include <QDataStream>
 #include <QDir>
 #include <QFile>
@@ -35,7 +37,7 @@ int main(int argc, char **argv)
      * We use QMap (instead of QHash) here to get deterministic output
      * from run to run.
      */
-    QMap<QString, QMap<QString, int>> models;
+    QMap<QString, Sonnet::TrigramModel> models;
 
     const QRegularExpression rx(QStringLiteral("(?:.{3})\\s+(.*)"));
     const QStringList files = td.entryList(QDir::Files);
@@ -44,13 +46,17 @@ int main(int argc, char **argv)
         fin.open(QFile::ReadOnly | QFile::Text);
         QTextStream stream(&fin);
 
+        Sonnet::TrigramModel model;
         while (!stream.atEnd()) {
-            QString line = stream.readLine();
-            const QRegularExpressionMatch match = rx.match(line);
-            if (match.hasMatch()) {
-                models[fname][line.left(3)] = match.capturedView(1).toInt();
+            const QString line = stream.readLine();
+            if (const QRegularExpressionMatch match = rx.match(line); match.hasMatch()) {
+                model.m_model.push_back({.trigram = Sonnet::Trigram(line.left(3)), .weight = match.capturedView(1).toShort()});
             }
         }
+        std::ranges::sort(model.m_model, {}, [](auto &&w) {
+            return w.trigram;
+        });
+        models[fname] = std::move(model);
     }
 
     out << models;

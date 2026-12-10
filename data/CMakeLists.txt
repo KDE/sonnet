@@ -1,7 +1,11 @@
 include(ECMMarkNonGuiExecutable)
 
 if(NOT CMAKE_CROSSCOMPILING)
-    add_executable(parsetrigrams parsetrigrams.cpp)
+    add_executable(parsetrigrams)
+    target_sources(parsetrigrams PRIVATE
+        parsetrigrams.cpp
+        ../src/core/trigram.cpp
+    )
     set_target_properties(parsetrigrams PROPERTIES OUTPUT_NAME parsetrigrams6)
     add_executable(gentrigrams gentrigrams.cpp)
 

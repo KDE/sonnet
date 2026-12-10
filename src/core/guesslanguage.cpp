@@ -57,12 +57,12 @@ class GuessLanguagePrivate
 public:
     GuessLanguagePrivate();
     //            language       trigram  score
-    static QHash<QString, QHash<QString, int>> s_knownModels;
+    static QHash<QString, TrigramModel> s_knownModels;
 
     void loadModels();
     QList<QChar::Script> findRuns(const QString &text);
     QList<Trigram> createOrderedModel(QStringView content);
-    int distance(const QList<Trigram> &model, const QHash<QString, int> &knownModel);
+    int distance(const QList<Trigram> &model, const TrigramModel &knownModel);
     QStringList guessFromTrigrams(const QString &sample, const QStringList &langs);
     QStringList identify(const QString &sample, const QList<QChar::Script> &scripts);
     QString guessFromDictionaries(const QString &sentence, const QStringList &candidates);
@@ -76,7 +76,7 @@ public:
     double m_minConfidence;
 };
 
-QHash<QString, QHash<QString, int>> GuessLanguagePrivate::s_knownModels;
+QHash<QString, TrigramModel> GuessLanguagePrivate::s_knownModels;
 QSet<QString> GuessLanguagePrivate::s_knownDictionaries;
 QMultiHash<QChar::Script, QString> GuessLanguagePrivate::s_scriptLanguages;
 QMap<QString, QString> GuessLanguagePrivate::s_dictionaryNameMap;
@@ -649,8 +649,8 @@ void GuessLanguagePrivate::loadModels()
     // Sanity check
     QSet<QString> availableLanguages;
     for (const auto &[language, model] : s_knownModels.asKeyValueRange()) {
-        if (model.count() < MAXGRAMS) {
-            qCWarning(SONNET_LOG_CORE) << language << "is has only" << model.count() << "trigrams, expected" << MAXGRAMS;
+        if (model.size() < MAXGRAMS) {
+            qCWarning(SONNET_LOG_CORE) << language << "is has only" << model.size() << "trigrams, expected" << MAXGRAMS;
         }
         availableLanguages.insert(language);
     }
@@ -796,13 +796,13 @@ QList<Trigram> GuessLanguagePrivate::createOrderedModel(QStringView content)
     return orderedTrigrams;
 }
 
-int GuessLanguagePrivate::distance(const QList<Trigram> &model, const QHash<QString, int> &knownModel)
+int GuessLanguagePrivate::distance(const QList<Trigram> &model, const TrigramModel &knownModel)
 {
     int counter = -1;
     int dist = 0;
 
     for (const auto &trigram : model) {
-        const int val = knownModel.value(QStringView(trigram), -1);
+        const int val = knownModel.weight(trigram);
         if (val != -1) {
             dist += qAbs(++counter - val);
         } else {
