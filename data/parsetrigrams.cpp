@@ -12,7 +12,6 @@
 
 #include "../src/core/trigram_p.h"
 
-#include <QDataStream>
 #include <QDir>
 #include <QFile>
 #include <QMap>
@@ -27,37 +26,58 @@ int main(int argc, char **argv)
     }
 
     QFile sout;
-    sout.open(stdout, QIODevice::WriteOnly);
-    QDataStream out(&sout);
+    if (!sout.open(stdout, QIODevice::WriteOnly | QIODevice::Truncate)) {
+        qFatal() << sout.errorString() << sout.fileName();
+    }
+    QTextStream out(&sout);
 
     QString path = QLatin1String(argv[1]);
     QDir td(path);
 
-    /*
-     * We use QMap (instead of QHash) here to get deterministic output
-     * from run to run.
-     */
-    QMap<QString, Sonnet::TrigramModel> models;
-
     const QRegularExpression rx(QStringLiteral("(?:.{3})\\s+(.*)"));
-    const QStringList files = td.entryList(QDir::Files);
+    QStringList files = td.entryList(QDir::Files);
+    std::ranges::sort(files);
+    uint32_t lang_offset = 0;
+
+    out << "#include \"trigram_p.h\"\n";
+    out << "#include <QLatin1StringView>\n";
+    out << "struct {\n";
+    out << "   uint32_t lang_offset;\n";
+    out << "   uint32_t lang_len;\n";
+    out << "   Sonnet::TrigramModel model;\n";
+    out << "} static constexpr const trigram_models[] = {\n";
     for (const QString &fname : files) {
         QFile fin(td.filePath(fname));
-        fin.open(QFile::ReadOnly | QFile::Text);
+        if (!fin.open(QFile::ReadOnly | QFile::Text)) {
+            qFatal() << fin.errorString() << fin.fileName();
+        }
         QTextStream stream(&fin);
 
-        Sonnet::TrigramModel model;
+        std::vector<Sonnet::TrigramWeight> model;
         while (!stream.atEnd()) {
             const QString line = stream.readLine();
             if (const QRegularExpressionMatch match = rx.match(line); match.hasMatch()) {
-                model.m_model.push_back({.trigram = Sonnet::Trigram(line.left(3)), .weight = match.capturedView(1).toShort()});
+                model.push_back({.trigram = Sonnet::Trigram(line.left(3)), .weight = match.capturedView(1).toShort()});
             }
         }
-        std::ranges::sort(model.m_model, {}, [](auto &&w) {
+        std::ranges::sort(model, {}, [](auto &&w) {
             return w.trigram;
         });
-        models[fname] = std::move(model);
-    }
 
-    out << models;
+        out << "  {" << lang_offset << ", " << fname.size() << ", Sonnet::TrigramModel{ // " << fname << "\n";
+        for (const auto w : model) {
+            const QStringView t = w.trigram;
+            out << "    Sonnet::TrigramWeight{Sonnet::Trigram{QChar(" << (uint16_t)t[0].unicode() << "), QChar(" << (uint16_t)t[1].unicode() << "), QChar("
+                << (uint16_t)t[2].unicode() << ")}, " << w.weight << "}, // '" << QStringView(w.trigram) << "'\n";
+        }
+        out << "  }},\n";
+        lang_offset += fname.size();
+    }
+    out << "};\n";
+
+    out << "static constexpr const char lang_string_tab[] =\n";
+    for (const auto &lang : files) {
+        out << "  \"" << lang << "\"\n";
+    }
+    out << ";\n";
 }
