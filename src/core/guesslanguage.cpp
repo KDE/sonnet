@@ -7,8 +7,6 @@
 */
 
 #include <QCoreApplication>
-#include <QDataStream>
-#include <QFile>
 #include <QLocale>
 #include <QStandardPaths>
 
@@ -18,6 +16,7 @@
 #include "spellerplugin_p.h"
 #include "tokenizer_p.h"
 #include "trigram_p.h"
+#include "trigrammodels_p.h"
 #include "trigramtokenizer_p.h"
 
 /*
@@ -43,21 +42,12 @@ az-Latn    az
 
 */
 
-static void initResources()
-{
-#ifndef Q_OS_ANDROID
-    Q_INIT_RESOURCE(trigrams);
-#endif
-}
-
 namespace Sonnet
 {
 class GuessLanguagePrivate
 {
 public:
     GuessLanguagePrivate();
-    //            language       trigram  score
-    static QHash<QString, TrigramModel> s_knownModels;
 
     void loadModels();
     QList<QChar::Script> findRuns(const QString &text);
@@ -76,7 +66,6 @@ public:
     double m_minConfidence;
 };
 
-QHash<QString, TrigramModel> GuessLanguagePrivate::s_knownModels;
 QSet<QString> GuessLanguagePrivate::s_knownDictionaries;
 QMultiHash<QChar::Script, QString> GuessLanguagePrivate::s_scriptLanguages;
 QMap<QString, QString> GuessLanguagePrivate::s_dictionaryNameMap;
@@ -569,11 +558,6 @@ QString GuessLanguage::identify(const QString &text, const QStringList &suggesti
         }
     }
 
-    // Load the model on demand
-    if (d->s_knownModels.isEmpty()) {
-        d->loadModels();
-    }
-
     const QList<QChar::Script> scriptsList = d->findRuns(text);
 
     QStringList candidateLanguages = d->identify(text, scriptsList);
@@ -583,7 +567,7 @@ QString GuessLanguage::identify(const QString &text, const QStringList &suggesti
         for (const QChar::Script script : scriptsList) {
             const auto languagesList = d->s_scriptLanguages.values(script);
             for (const QString &lang : languagesList) {
-                if (!d->s_knownModels.contains(lang)) {
+                if (!TrigramModels::modelForLanguage(lang)) {
                     candidateLanguages.append(lang);
                 }
             }
@@ -627,38 +611,6 @@ void GuessLanguage::setLimits(int maxItems, double minConfidence)
 {
     d->m_maxItems = maxItems;
     d->m_minConfidence = minConfidence;
-}
-
-void GuessLanguagePrivate::loadModels()
-{
-    initResources();
-
-    // use trigrams from resource file, easy to deploy on all platforms
-    const QString triMapFile = QStringLiteral(":/org.kde.sonnet/trigrams.map");
-    qCDebug(SONNET_LOG_CORE) << "Loading trigrams from" << triMapFile;
-
-    QFile sin(triMapFile);
-    if (!sin.open(QIODevice::ReadOnly)) {
-        qCWarning(SONNET_LOG_CORE) << "Sonnet: Unable to load trigram models from file" << triMapFile;
-        return;
-    }
-
-    QDataStream in(&sin);
-    in >> s_knownModels;
-
-    // Sanity check
-    QSet<QString> availableLanguages;
-    for (const auto &[language, model] : s_knownModels.asKeyValueRange()) {
-        if (model.size() < TrigramModel::Size) {
-            qCWarning(SONNET_LOG_CORE) << language << "is has only" << model.size() << "trigrams, expected" << TrigramModel::Size;
-        }
-        availableLanguages.insert(language);
-    }
-    QSet<QString> knownLanguages(s_scriptLanguages.constBegin(), s_scriptLanguages.constEnd());
-    knownLanguages.subtract(availableLanguages);
-    if (!knownLanguages.isEmpty()) {
-        qCDebug(SONNET_LOG_CORE) << "Missing trigrams for languages:" << knownLanguages;
-    }
 }
 
 QList<QChar::Script> GuessLanguagePrivate::findRuns(const QString &text)
@@ -728,8 +680,8 @@ QStringList GuessLanguagePrivate::guessFromTrigrams(const QString &sample, const
     // Sort by score
     QMultiMap<int, QString> scores;
     for (const QString &language : languages) {
-        if (s_knownModels.contains(language)) {
-            scores.insert(distance(sampleTrigrams, s_knownModels[language]), language);
+        if (const auto model = TrigramModels::modelForLanguage(language); model) {
+            scores.insert(distance(sampleTrigrams, *model), language);
         }
     }
 

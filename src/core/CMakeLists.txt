@@ -34,15 +34,15 @@ target_sources(KF6SonnetCore PRIVATE
     tokenizer.cpp
     tokenizer_p.h
     trigram.cpp
+    trigrammodels.cpp
 )
 
 # create trigrams file + add trigrams resource
 if (TARGET KF6::parsetrigrams)
-    add_custom_command(OUTPUT "${PROJECT_BINARY_DIR}/data/trigrams.map"
-                       COMMAND KF6::parsetrigrams "${PROJECT_SOURCE_DIR}/data/trigrams" > "${PROJECT_BINARY_DIR}/data/trigrams.map"
+    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/trigrammodels_data.cpp"
+                       COMMAND KF6::parsetrigrams "${PROJECT_SOURCE_DIR}/data/trigrams" > "${CMAKE_CURRENT_BINARY_DIR}/trigrammodels_data.cpp"
                        DEPENDS KF6::parsetrigrams)
-    configure_file(${PROJECT_SOURCE_DIR}/data/trigrams.qrc.in "${PROJECT_BINARY_DIR}/data/trigrams.qrc" @ONLY)
-    target_sources(KF6SonnetCore PRIVATE "${PROJECT_BINARY_DIR}/data/trigrams.qrc")
+    set_source_files_properties(trigrammodels.cpp PROPERTIES OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/trigrammodels_data.cpp)
 endif()
 
 ecm_qt_declare_logging_category(KF6SonnetCore
