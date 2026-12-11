@@ -39,6 +39,13 @@ int main(int argc, char **argv)
     std::ranges::sort(files);
     uint32_t lang_offset = 0;
 
+    struct ScriptEntry {
+        QChar::Script script;
+        QString lang;
+        uint32_t lang_offset;
+    };
+    std::vector<ScriptEntry> scriptMap;
+
     out << "#include \"trigram_p.h\"\n";
     out << "#include <QLatin1StringView>\n";
     out << "struct {\n";
@@ -53,11 +60,20 @@ int main(int argc, char **argv)
         }
         QTextStream stream(&fin);
 
+        QHash<QChar::Script, int> scriptCounts;
+
         std::vector<Sonnet::TrigramWeight> model;
         while (!stream.atEnd()) {
             const QString line = stream.readLine();
             if (const QRegularExpressionMatch match = rx.match(line); match.hasMatch()) {
                 model.push_back({.trigram = Sonnet::Trigram(line.left(3)), .weight = match.capturedView(1).toShort()});
+                for (auto i = 0; i < 3; ++i) {
+                    const auto c = line[i];
+                    if (!c.isLetter() || c.script() == QChar::Script_Common || c.script() == QChar::Script_Inherited) {
+                        continue;
+                    }
+                    scriptCounts[c.script()]++;
+                }
             }
         }
         std::ranges::sort(model, {}, [](auto &&w) {
@@ -71,6 +87,14 @@ int main(int argc, char **argv)
                 << (uint16_t)t[2].unicode() << ")}, " << w.weight << "}, // '" << QStringView(w.trigram) << "'\n";
         }
         out << "  }},\n";
+
+        for (const auto [scipt, count] : scriptCounts.asKeyValueRange()) {
+            if (count < 100) {
+                continue;
+            }
+            scriptMap.push_back({.script = scipt, .lang = fname, .lang_offset = lang_offset});
+        }
+
         lang_offset += fname.size();
     }
     out << "};\n";
@@ -80,4 +104,17 @@ int main(int argc, char **argv)
         out << "  \"" << lang << "\"\n";
     }
     out << ";\n";
+
+    std::ranges::sort(scriptMap, [](const auto &lhs, const auto &rhs) {
+        return std::tie(lhs.script, lhs.lang) < std::tie(rhs.script, rhs.lang);
+    });
+    out << "struct {\n";
+    out << "  QChar::Script script;\n";
+    out << "  uint32_t lang_offset;\n";
+    out << "  uint32_t lang_len;\n";
+    out << "} static constexpr const script_map[] = {\n";
+    for (const auto &entry : scriptMap) {
+        out << "  {QChar::Script(" << entry.script << "), " << entry.lang_offset << ", " << entry.lang.size() << "}, // " << entry.lang << "\n";
+    }
+    out << "};\n";
 }
