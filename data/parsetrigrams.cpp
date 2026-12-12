@@ -37,23 +37,22 @@ int main(int argc, char **argv)
     const QRegularExpression rx(QStringLiteral("(?:.{3})\\s+(.*)"));
     QStringList files = td.entryList(QDir::Files);
     std::ranges::sort(files);
-    uint32_t lang_offset = 0;
 
     struct ScriptEntry {
         QChar::Script script;
         QString lang;
-        uint32_t lang_offset;
+        uint16_t lang_idx;
     };
     std::vector<ScriptEntry> scriptMap;
 
     out << "#include \"trigram_p.h\"\n";
     out << "#include <QLatin1StringView>\n";
     out << "struct {\n";
-    out << "   uint32_t lang_offset;\n";
-    out << "   uint32_t lang_len;\n";
+    out << "   uint16_t lang_idx;\n";
     out << "   Sonnet::TrigramModel model;\n";
     out << "} static constexpr const trigram_models[] = {\n";
-    for (const QString &fname : files) {
+    for (auto langIt = files.begin(); langIt != files.end(); ++langIt) {
+        const auto fname = *langIt;
         QFile fin(td.filePath(fname));
         if (!fin.open(QFile::ReadOnly | QFile::Text)) {
             qFatal() << fin.errorString() << fin.fileName();
@@ -80,7 +79,7 @@ int main(int argc, char **argv)
             return w.trigram;
         });
 
-        out << "  {" << lang_offset << ", " << fname.size() << ", Sonnet::TrigramModel{ // " << fname << "\n";
+        out << "  {" << std::distance(files.begin(), langIt) << ", Sonnet::TrigramModel{ // " << fname << "\n";
         for (const auto w : model) {
             const QStringView t = w.trigram;
             out << "    Sonnet::TrigramWeight{Sonnet::Trigram{QChar(" << (uint16_t)t[0].unicode() << "), QChar(" << (uint16_t)t[1].unicode() << "), QChar("
@@ -92,10 +91,8 @@ int main(int argc, char **argv)
             if (count < 100) {
                 continue;
             }
-            scriptMap.push_back({.script = scipt, .lang = fname, .lang_offset = lang_offset});
+            scriptMap.push_back({.script = scipt, .lang = fname, .lang_idx = (uint16_t)std::distance(files.begin(), langIt)});
         }
-
-        lang_offset += fname.size();
     }
     out << "};\n";
 
@@ -105,16 +102,25 @@ int main(int argc, char **argv)
     }
     out << ";\n";
 
+    out << "struct {\n";
+    out << "  uint16_t offset;\n";
+    out << "  uint16_t size;\n";
+    out << "} static constexpr const lang_tab[] = {\n";
+    for (uint16_t offset = 0; const auto &lang : files) {
+        out << "  {" << offset << ", " << lang.size() << "}, // " << lang << "\n";
+        offset += lang.size();
+    }
+    out << "};\n";
+
     std::ranges::sort(scriptMap, [](const auto &lhs, const auto &rhs) {
         return std::tie(lhs.script, lhs.lang) < std::tie(rhs.script, rhs.lang);
     });
     out << "struct {\n";
     out << "  QChar::Script script;\n";
-    out << "  uint32_t lang_offset;\n";
-    out << "  uint32_t lang_len;\n";
+    out << "  uint16_t lang_idx;\n";
     out << "} static constexpr const script_map[] = {\n";
     for (const auto &entry : scriptMap) {
-        out << "  {QChar::Script(" << entry.script << "), " << entry.lang_offset << ", " << entry.lang.size() << "}, // " << entry.lang << "\n";
+        out << "  {QChar::Script(" << entry.script << "), " << entry.lang_idx << "}, // " << entry.lang << "\n";
     }
     out << "};\n";
 }

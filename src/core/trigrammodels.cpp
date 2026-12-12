@@ -26,9 +26,11 @@ const TrigramModel *TrigramModels::modelForLanguage(QStringView lang)
             return lhs < rhs;
         },
         [](const auto &m) {
-            return QLatin1StringView(lang_string_tab + m.lang_offset, m.lang_len);
+            return QLatin1StringView(lang_string_tab + lang_tab[m.lang_idx].offset, lang_tab[m.lang_idx].size);
         });
-    return it != std::end(trigram_models) && QLatin1StringView(lang_string_tab + (*it).lang_offset, (*it).lang_len) == lang ? &(*it).model : nullptr;
+    return it != std::end(trigram_models) && QLatin1StringView(lang_string_tab + lang_tab[(*it).lang_idx].offset, lang_tab[(*it).lang_idx].size) == lang
+        ? &(*it).model
+        : nullptr;
 #else
     Q_UNUSED(lang);
     qCDebug(SONNET_LOG_CORE) << "Sonnet has not been built with trigram language detection models!";
