@@ -14,6 +14,7 @@
 
 #include <QQuickTextDocument>
 #include <QSyntaxHighlighter>
+#include <memory>
 
 class HighlighterPrivate;
 
@@ -338,6 +339,6 @@ private:
     [[nodiscard]] QTextDocument *textDocument() const;
     void contentsChange(int pos, int add, int rem);
 
-    HighlighterPrivate *const d;
+    std::unique_ptr<HighlighterPrivate> const d;
     Q_DISABLE_COPY(SpellcheckHighlighter)
 };
