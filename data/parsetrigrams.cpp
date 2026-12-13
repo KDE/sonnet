@@ -45,8 +45,7 @@ int main(int argc, char **argv)
     };
     std::vector<ScriptEntry> scriptMap;
 
-    out << "#include \"trigram_p.h\"\n";
-    out << "#include <QLatin1StringView>\n";
+    out << "#include \"trigrammodels_p.h\"\n";
     out << "struct {\n";
     out << "   uint16_t lang_idx;\n";
     out << "   Sonnet::TrigramModel model;\n";
@@ -102,10 +101,7 @@ int main(int argc, char **argv)
     }
     out << ";\n";
 
-    out << "struct {\n";
-    out << "  uint16_t offset;\n";
-    out << "  uint16_t size;\n";
-    out << "} static constexpr const lang_tab[] = {\n";
+    out << "static constexpr const Sonnet::TrigramModels::Language lang_tab[] = {\n";
     for (uint16_t offset = 0; const auto &lang : files) {
         out << "  {" << offset << ", " << lang.size() << "}, // " << lang << "\n";
         offset += lang.size();
@@ -115,10 +111,7 @@ int main(int argc, char **argv)
     std::ranges::sort(scriptMap, [](const auto &lhs, const auto &rhs) {
         return std::tie(lhs.script, lhs.lang) < std::tie(rhs.script, rhs.lang);
     });
-    out << "struct {\n";
-    out << "  QChar::Script script;\n";
-    out << "  uint16_t lang_idx;\n";
-    out << "} static constexpr const script_map[] = {\n";
+    out << "static constexpr const Sonnet::TrigramModels::ScriptLanguage script_map[] = {\n";
     for (const auto &entry : scriptMap) {
         out << "  {QChar::Script(" << entry.script << "), " << entry.lang_idx << "}, // " << entry.lang << "\n";
     }

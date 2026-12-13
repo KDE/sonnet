@@ -17,6 +17,22 @@ class TrigramModels
 public:
     /* Returns the model for the given language code if available, \c nullptr otherwise. */
     [[nodiscard]] static const TrigramModel *modelForLanguage(QStringView lang);
+
+    struct Language {
+        [[nodiscard]] operator QLatin1StringView() const;
+
+        uint16_t offset;
+        uint16_t size;
+    };
+
+    [[nodiscard]] static std::ranges::subrange<const Language *> allLanguages();
+
+    struct ScriptLanguage {
+        QChar::Script script;
+        uint16_t lang_idx;
+    };
+
+    [[nodiscard]] static std::ranges::subrange<const ScriptLanguage *> languagesForScript(QChar::Script script);
 };
 
 }

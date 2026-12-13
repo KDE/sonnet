@@ -37,3 +37,20 @@ const TrigramModel *TrigramModels::modelForLanguage(QStringView lang)
     return nullptr;
 #endif
 }
+
+std::ranges::subrange<const TrigramModels::Language *> TrigramModels::allLanguages()
+{
+    return std::ranges::subrange(std::begin(lang_tab), std::end(lang_tab));
+}
+
+std::ranges::subrange<const TrigramModels::ScriptLanguage *> languagesForScript(QChar::Script script)
+{
+    return std::ranges::equal_range(script_map, script, {}, [](const TrigramModels::ScriptLanguage &e) {
+        return e.script;
+    });
+}
+
+TrigramModels::Language::operator QLatin1StringView() const
+{
+    return QLatin1StringView(lang_string_tab + offset, size);
+}
