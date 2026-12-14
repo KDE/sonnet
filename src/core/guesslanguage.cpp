@@ -532,7 +532,9 @@ GuessLanguagePrivate::GuessLanguagePrivate()
                 continue;
             }
             s_dictionaryNameMap[languageName] = dictName;
-            if (std::find(s_scriptLanguages.cbegin(), s_scriptLanguages.cend(), languageName) == s_scriptLanguages.cend()) {
+            if (!std::ranges::binary_search(TrigramModels::allLanguages(), languageName, {}, [](const auto l) -> QLatin1StringView {
+                    return l;
+                })) {
                 qCWarning(SONNET_LOG_CORE) << "Unable to handle language from dictionary" << dictName << languageName;
             }
         }
