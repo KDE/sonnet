@@ -536,6 +536,9 @@ GuessLanguagePrivate::GuessLanguagePrivate()
         dicts.subtract(allLanguages);
         for (const QString &dictName : std::as_const(dicts)) {
             QString languageName = QLocale(dictName).name();
+            if (s_knownDictionaries.contains(languageName)) {
+                continue; // we alreday have a dictionary with the "proper" name, don't shadow that
+            }
             if (languageName.isEmpty()) {
                 qCWarning(SONNET_LOG_CORE) << "Unable to parse language name" << dictName;
                 continue;
