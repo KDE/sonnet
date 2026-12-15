@@ -69,7 +69,7 @@ private:
 
     [[nodiscard]] static bool isRelevantChar(QChar c)
     {
-        return c.isLetter();
+        return c.isLetter() || c.category() == QChar::Mark_SpacingCombining || c.category() == QChar::Mark_NonSpacing;
     }
 
     [[nodiscard]] QChar normalizedChar(qsizetype idx) const
