@@ -9,13 +9,14 @@
 # Viesturs Zariņš <viesturs.zarins@mii.lu.lv>, 2009.
 # Einars Sprugis <einars8@gmail.com>, 2009.
 # SPDX-FileCopyrightText: 2024 Toms Trasuns <toms.trasuns@posteo.net>
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: kdelibs4\n"
 "Report-Msgid-Bugs-To: http://bugs.kde.org\n"
 "POT-Creation-Date: 2014-03-23 01:50+0000\n"
-"PO-Revision-Date: 2024-10-29 19:40+0200\n"
-"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"PO-Revision-Date: 2026-12-13 10:31+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -55,22 +56,22 @@ msgstr "-ize sufiksi"
 #: core/loader.cpp:180
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ise suffixes and with accents"
-msgstr "-ise sufiksi ar uzsvaru"
+msgstr "-ise sufiksi ar diakritiskajām zīmēm"
 
 #: core/loader.cpp:181
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ise suffixes and without accents"
-msgstr "-ise sufiksi bez uzsvara"
+msgstr "-ise sufiksi bez diakritiskajām zīmēm"
 
 #: core/loader.cpp:182
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ize suffixes and with accents"
-msgstr "-ize sufiksi ar uzsvaru"
+msgstr "-ize sufiksi ar diakritiskajām zīmēm"
 
 #: core/loader.cpp:183
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ize suffixes and without accents"
-msgstr "-ize sufiksi bez uzsvara"
+msgstr "-ize sufiksi bez diakritiskajām zīmēm"
 
 #: core/loader.cpp:184
 msgctxt "Sonnet::Loader|dictionary variant"
@@ -105,12 +106,12 @@ msgstr "variants 2"
 #: core/loader.cpp:190
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "without accents"
-msgstr "bez uzsvara zīmes"
+msgstr "bez diakritiskajām zīmēm"
 
 #: core/loader.cpp:191
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "with accents"
-msgstr "ar uzsvara zīmi"
+msgstr "ar diakritiskajām zīmēm"
 
 #: core/loader.cpp:192
 msgctxt "Sonnet::Loader|dictionary variant"
@@ -171,7 +172,8 @@ msgstr "Pareizrakstības pārbaudes konfigurācija"
 #: ui/configui.ui:25
 msgctxt "SonnetConfigUI|"
 msgid "No backend like hunspell/aspell/myspell installed"
-msgstr "Nav instalēta aizmugure, piem., hunspell/aspell/myspell"
+msgstr ""
+"Nav instalēta neviena aizmugursistēma, piemēram, hunspell/aspell/myspell"
 
 #: ui/configui.ui:35
 msgctxt "SonnetConfigUI|"
@@ -196,7 +198,7 @@ msgstr "Opcijas"
 #: ui/configui.ui:113
 msgctxt "SonnetConfigUI|"
 msgid "Enable autodetection of &language"
-msgstr "Iespējot va&lodu automātisku noteikšanu"
+msgstr "Ieslēgt va&lodas automātisku noteikšanu"
 
 #: ui/configui.ui:120
 msgctxt "SonnetConfigUI|"
@@ -206,7 +208,7 @@ msgstr "Ieslēgt pareizrakstī&bas pārbaudi fonā"
 #: ui/configui.ui:127
 msgctxt "SonnetConfigUI|"
 msgid "&Automatic spell checking enabled by default"
-msgstr "P&areizrakstības pārbaude noklusēti ieslēgta."
+msgstr "&Automātiskā pareizrakstības pārbaude pēc noklusējuma ieslēgta"
 
 #: ui/configui.ui:134
 msgctxt "SonnetConfigUI|"
@@ -216,7 +218,7 @@ msgstr "Izlaist vis&us ar LIELIEM BURTIEM rakstītos vārdus"
 #: ui/configui.ui:141
 msgctxt "SonnetConfigUI|"
 msgid "S&kip run-together words"
-msgstr "Izlaist &kopā-sarakstītus vārdus"
+msgstr "Izlaist &kopā rakstītus vārdus"
 
 #: ui/configui.ui:151
 msgctxt "SonnetConfigUI|"
@@ -231,7 +233,7 @@ msgstr "&Pievienot"
 #: ui/configui.ui:195
 msgctxt "SonnetConfigUI|"
 msgid "&Remove"
-msgstr "&Aizvākt"
+msgstr "&Noņemt"
 
 #: ui/dialog.cpp:84 ui/dialog.cpp:193 ui/dialog.cpp:398
 msgctxt "Sonnet::Dialog|@title:window"
@@ -291,7 +293,7 @@ msgid ""
 "All</b>.</p>\n"
 "</qt>"
 msgstr ""
-"<qt><p>Šis vārds tika uzskatīts par \"nezināmu\", jo tas neatbilst nevienam "
+"<qt><p>Šis vārds tika uzskatīts par „nezināmu“, jo tas neatbilst nevienam "
 "ierakstam nevienā no patlaban lietojamajām vārdnīcām. Tas var būt arī vārds "
 "svešā valodā.</p>\n"
 "<p>Ja vārdā nav kļūdas, jūs varat to pievienot vārdnīcai, nospiežot pogu "
@@ -382,7 +384,7 @@ msgstr ""
 "Noklikšķiniet šeit, ja uzskatāt, ka nezināmais vārds nav kļūdains un jūs "
 "vēlaties, lai tas turpmāk netiktu atklāts. Ja vēlaties to atstāt, kāds tas "
 "ir patlaban, bet nevēlaties to pievienot vārdnīcai, nospiediet <b>Ignorēt</"
-"b> vai <b>Ignorēt visus</b></p>\n"
+"b> vai <b>Ignorēt visus</b>.</p>\n"
 "</qt>"
 
 #: ui/sonnetui.ui:112
@@ -440,7 +442,7 @@ msgstr ""
 #: ui/sonnetui.ui:157
 msgctxt "SonnetUi|"
 msgid "Replace &with:"
-msgstr "Aizvietot a&r:"
+msgstr "Aizstāt a&r:"
 
 #: ui/sonnetui.ui:177
 msgctxt "SonnetUi|"
@@ -461,14 +463,14 @@ msgid ""
 "</qt>"
 msgstr ""
 "<qt>\n"
-"<p>Spiediet šeit, lai aizvietotu šo nezināmo tekstu ar tekstu rediģēšanas "
+"<p>Spiediet šeit, lai aizstātu šo nezināmo tekstu ar tekstu rediģēšanas "
 "lodziņā (pa kreisi).</p>\n"
 "</qt>"
 
 #: ui/sonnetui.ui:218
 msgctxt "SonnetUi|"
 msgid "&Replace"
-msgstr "&Aizvietot"
+msgstr "&Aizstāt"
 
 #: ui/sonnetui.ui:225
 msgctxt "SonnetUi|"
@@ -479,7 +481,7 @@ msgid ""
 "</qt>"
 msgstr ""
 "<qt>\n"
-"<p>Spiediet šeit, lai aizvietotu visus nezināmā teksta eksemplārus ar tekstu "
+"<p>Spiediet šeit, lai aizstātu visus nezināmā teksta eksemplārus ar tekstu "
 "rediģēšanas lodziņā (pa kreisi).</p>\n"
 "</qt>"
 
@@ -533,18 +535,18 @@ msgstr ""
 #: ui/sonnetui.ui:256
 msgctxt "SonnetUi|"
 msgid "I&gnore All"
-msgstr "I&gnorēt visur"
+msgstr "I&gnorēt visus"
 
 #: ui/sonnetui.ui:269
 msgctxt "SonnetUi|"
 msgid "Autocorrect"
-msgstr "Autokoriģēt"
+msgstr "Automātiski labot"
 
 #: ui/spellcheckdecorator.cpp:180
 #, qt-format
 msgctxt "Sonnet::SpellCheckDecorator|"
 msgid "No suggestions for %1"
-msgstr "Nav ieteikumu priekš %1"
+msgstr "Nav ieteikumu vārdam „%1“"
 
 #: ui/spellcheckdecorator.cpp:191
 msgctxt "Sonnet::SpellCheckDecorator|"
