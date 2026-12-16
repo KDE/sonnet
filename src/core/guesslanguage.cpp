@@ -742,6 +742,13 @@ QStringList GuessLanguagePrivate::guessFromTrigrams(const QString &sample, const
         return ret;
     }
 
+    // if we only have one result, consider that regardless of the confidence threshold
+    // we can't compute the confidence in that case, but the main case where we have only
+    // one result is for single-language scripts, and that implies a very high confidence.
+    if (scores.size() == 1) {
+        return {scores.cbegin().value()};
+    }
+
     int counter = 0;
     double confidence = 0;
 
