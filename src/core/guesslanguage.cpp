@@ -748,7 +748,7 @@ QStringList GuessLanguagePrivate::guessFromTrigrams(const QString &sample, const
     int prevScore = scores.begin().key();
     QString prevItem = scores.begin().value();
 
-    for (auto it = std::next(scores.constKeyValueBegin()); it != scores.constKeyValueEnd() && counter < m_maxItems && confidence < m_minConfidence; ++it) {
+    for (auto it = std::next(scores.constKeyValueBegin()); it != scores.constKeyValueEnd() && counter < m_maxItems && confidence <= m_minConfidence; ++it) {
         const auto &[score, item] = *it;
         counter++;
         confidence += (score - prevScore) / (double)score;
@@ -757,7 +757,7 @@ QStringList GuessLanguagePrivate::guessFromTrigrams(const QString &sample, const
         prevScore = score;
     }
 
-    if (counter < m_maxItems && confidence < m_minConfidence) {
+    if (counter < m_maxItems && confidence <= m_minConfidence) {
         ret += prevItem;
     }
 
