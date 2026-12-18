@@ -23,6 +23,8 @@
 #include <QStandardPaths>
 #include <QTest>
 
+using namespace Qt::Literals;
+
 class SonnetAutoDetectTest : public QObject
 {
     Q_OBJECT
@@ -30,6 +32,7 @@ private Q_SLOTS:
     void initTestCase();
     void autodetect_data();
     void autodetect();
+    void multiScript();
     void benchDistance_data();
     void benchDistance();
 };
@@ -95,6 +98,21 @@ void SonnetAutoDetectTest::autodetect()
     qDebug() << "Expected: " << correct_lang;
 
     QCOMPARE(actualLangCode, correctLangCode);
+}
+
+void SonnetAutoDetectTest::multiScript()
+{
+    Speller speller;
+    if (!speller.availableLanguages().contains("en_US"_L1) && !speller.availableLanguages().contains("ml"_L1)) {
+        QSKIP("en_US or ml dictionary not available");
+    }
+
+    Sonnet::GuessLanguage gl;
+    auto result = gl.identify(u"This is an English text containing Malayalam (മലയാളം) script."_s, {u"en_US"_s, u"ml"_s});
+    QCOMPARE(result.left(2), "en"_L1);
+
+    result = gl.identify(u"Malaylam: ഇന്ത്യയുടെ തെക്കു ഭാഗത്തു സ്ഥിതി ചെയ്യുന്ന ഒരു സംസ്ഥാനമാണ് കേരളം."_s, {u"en_US"_s, u"ml"_s});
+    QCOMPARE(result.left(2), "ml"_L1);
 }
 
 void SonnetAutoDetectTest::benchDistance_data()
