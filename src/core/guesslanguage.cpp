@@ -737,27 +737,28 @@ QStringList GuessLanguagePrivate::guessFromTrigrams(const QString &sample, const
     }
 
     // Skip if either no results or best result is completely unknown (distance >= maxdistance)
-    if (scores.isEmpty() || scores.firstKey() >= TrigramModel::Size * sampleTrigrams.size()) {
+    const auto maxScore = TrigramModel::Size * sampleTrigrams.size();
+    if (scores.isEmpty() || scores.firstKey() >= maxScore) {
         qCDebug(SONNET_LOG_CORE) << "No scores for" << sample;
         return ret;
     }
 
-    int counter = 0;
     double confidence = 0;
 
     int prevScore = scores.begin().key();
     QString prevItem = scores.begin().value();
 
-    for (auto it = std::next(scores.constKeyValueBegin()); it != scores.constKeyValueEnd() && counter < m_maxItems && confidence <= m_minConfidence; ++it) {
+    for (auto it = std::next(scores.constKeyValueBegin());
+         it != scores.constKeyValueEnd() && ret.size() < m_maxItems && confidence <= m_minConfidence && prevScore < maxScore;
+         ++it) {
         const auto &[score, item] = *it;
-        counter++;
         confidence += (score - prevScore) / (double)score;
         ret += prevItem;
         prevItem = item;
         prevScore = score;
     }
 
-    if (counter < m_maxItems && confidence <= m_minConfidence) {
+    if (ret.size() < m_maxItems && confidence <= m_minConfidence && prevScore < maxScore) {
         ret += prevItem;
     }
 
