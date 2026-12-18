@@ -63,7 +63,6 @@ public:
     QList<QChar::Script> findRuns(const QString &text);
     QList<Trigram> createOrderedModel(QStringView content);
     int distance(const QList<Trigram> &model, const TrigramModel &knownModel);
-    QStringList guessFromTrigrams(const QString &sample, const QStringList &langs);
     QStringList identify(const QString &sample, const QList<QChar::Script> &scripts);
     QString guessFromDictionaries(const QString &sentence, const QStringList &candidates);
 
@@ -714,25 +713,18 @@ QStringList GuessLanguagePrivate::identify(const QString &sample, const QList<QC
         return QStringList();
     }
 
-    QStringList guesses;
-    for (const QChar::Script script : scripts) {
-        guesses.append(guessFromTrigrams(sample, s_scriptLanguages.values(script)));
-    }
-
-    return guesses;
-}
-
-QStringList GuessLanguagePrivate::guessFromTrigrams(const QString &sample, const QStringList &languages)
-{
     QStringList ret;
 
     const QList<Trigram> sampleTrigrams = createOrderedModel(sample);
 
     // Sort by score
     QMultiMap<int, QString> scores;
-    for (const QString &language : languages) {
-        if (s_knownModels.contains(language)) {
-            scores.insert(distance(sampleTrigrams, s_knownModels[language]), language);
+    for (const QChar::Script script : scripts) {
+        const auto languages = s_scriptLanguages.values(script);
+        for (const QString &language : languages) {
+            if (s_knownModels.contains(language)) {
+                scores.insert(distance(sampleTrigrams, s_knownModels[language]), language);
+            }
         }
     }
 
