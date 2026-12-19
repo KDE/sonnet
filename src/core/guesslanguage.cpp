@@ -672,10 +672,9 @@ QStringList GuessLanguagePrivate::identify(const QString &sample, const QList<QC
     const QList<Trigram> sampleTrigrams = createOrderedModel(sample);
 
     // Sort by score
-    QMultiMap<int, QString> scores;
+    QMultiMap<int, QLatin1StringView> scores;
     for (const QChar::Script script : scripts) {
-        const auto languages = s_scriptLanguages.values(script);
-        for (const QString &language : languages) {
+        for (const auto &language : TrigramModels::languagesForScript(script)) {
             if (const auto model = TrigramModels::modelForLanguage(language); model) {
                 scores.insert(distance(sampleTrigrams, *model), language);
             }
@@ -692,7 +691,7 @@ QStringList GuessLanguagePrivate::identify(const QString &sample, const QList<QC
     double confidence = 0;
 
     int prevScore = scores.begin().key();
-    QString prevItem = scores.begin().value();
+    QLatin1StringView prevItem = scores.begin().value();
 
     for (auto it = std::next(scores.constKeyValueBegin());
          it != scores.constKeyValueEnd() && ret.size() < m_maxItems && confidence <= m_minConfidence && prevScore < maxScore;

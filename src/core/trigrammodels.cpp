@@ -16,7 +16,8 @@
 
 using namespace Sonnet;
 
-const TrigramModel *TrigramModels::modelForLanguage(QStringView lang)
+template<typename Str>
+[[nodiscard]] static const TrigramModel *modelForLanguageImpl(Str lang)
 {
 #if HAVE_TRIGRAM_MODELS
     const auto it = std::ranges::lower_bound(
@@ -38,12 +39,22 @@ const TrigramModel *TrigramModels::modelForLanguage(QStringView lang)
 #endif
 }
 
+const TrigramModel *TrigramModels::modelForLanguage(QStringView lang)
+{
+    return modelForLanguageImpl(lang);
+}
+
+const TrigramModel *TrigramModels::modelForLanguage(QLatin1StringView lang)
+{
+    return modelForLanguageImpl(lang);
+}
+
 std::ranges::subrange<const TrigramModels::Language *> TrigramModels::allLanguages()
 {
     return std::ranges::subrange(std::begin(lang_tab), std::end(lang_tab));
 }
 
-std::ranges::subrange<const TrigramModels::ScriptLanguage *> languagesForScript(QChar::Script script)
+std::ranges::subrange<const TrigramModels::ScriptLanguage *> TrigramModels::languagesForScript(QChar::Script script)
 {
     return std::ranges::equal_range(script_map, script, {}, [](const TrigramModels::ScriptLanguage &e) {
         return e.script;
@@ -53,4 +64,9 @@ std::ranges::subrange<const TrigramModels::ScriptLanguage *> languagesForScript(
 TrigramModels::Language::operator QLatin1StringView() const
 {
     return QLatin1StringView(lang_string_tab + offset, size);
+}
+
+TrigramModels::ScriptLanguage::operator QLatin1StringView() const
+{
+    return lang_tab[lang_idx];
 }
