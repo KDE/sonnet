@@ -9,7 +9,7 @@
 #define LANGUAGEFILTER_H
 
 #include "sonnetcore_export.h"
-#include <tokenizer_p.h>
+#include "tokenizer_p.h"
 
 #include <QString>
 

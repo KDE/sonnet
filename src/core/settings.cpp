@@ -9,8 +9,8 @@
 
 #include "loader_p.h"
 #include "settings.h"
+#include "speller.h"
 #include <QDebug>
-#include <speller.h>
 
 namespace Sonnet
 {

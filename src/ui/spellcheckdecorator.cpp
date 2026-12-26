@@ -8,7 +8,7 @@
 #include "spellcheckdecorator.h"
 
 // Local
-#include <highlighter.h>
+#include "highlighter.h"
 
 // Qt
 #include <QContextMenuEvent>
