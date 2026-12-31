@@ -17,7 +17,9 @@
  * 02110-1301  USA
  */
 #include "guesslanguage.h"
+#include "languagefilter_p.h"
 #include "speller.h"
+#include "tokenizer_p.h"
 
 #include <QObject>
 #include <QStandardPaths>
@@ -30,6 +32,8 @@ private Q_SLOTS:
     void initTestCase();
     void autodetect_data();
     void autodetect();
+    void autodetectShortText_data();
+    void autodetectShortText();
     void benchDistance_data();
     void benchDistance();
 };
@@ -95,6 +99,45 @@ void SonnetAutoDetectTest::autodetect()
     qDebug() << "Expected: " << correct_lang;
 
     QCOMPARE(actualLangCode, correctLangCode);
+}
+
+void SonnetAutoDetectTest::autodetectShortText_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::addColumn<QString>("language");
+    QTest::addColumn<QString>("wrong_language");
+
+    // For a word or two the best trigram match is often a wrong language
+    QTest::newRow("Slovak") << QStringLiteral("- Schváliť") << QStringLiteral("sk_SK") << QStringLiteral("de_DE");
+    QTest::newRow("Czech") << QStringLiteral("- Schválit") << QStringLiteral("cs_CZ") << QStringLiteral("de_DE");
+    QTest::newRow("English") << QStringLiteral("- Approve") << QStringLiteral("en_US") << QStringLiteral("cs_CZ");
+}
+
+void SonnetAutoDetectTest::autodetectShortText()
+{
+    QFETCH(QString, text);
+    QFETCH(QString, language);
+    QFETCH(QString, wrong_language);
+
+    Speller speller;
+    for (const QString &dictionary : {language, wrong_language}) {
+        if (!speller.availableLanguages().contains(dictionary)) {
+            const QString msg = dictionary + QStringLiteral(" not available");
+            QSKIP(msg.toLocal8Bit().constData());
+        }
+    }
+
+    const QString defaultLanguage = speller.defaultLanguage();
+    speller.setDefaultLanguage(language);
+
+    LanguageFilter filter(new SentenceTokenizer(text));
+    QVERIFY(filter.hasNext());
+    filter.next();
+    const QString detected = filter.language();
+
+    speller.setDefaultLanguage(defaultLanguage);
+    // Any regional variant will do, only the language matters here
+    QCOMPARE(detected.left(2), language.left(2));
 }
 
 void SonnetAutoDetectTest::benchDistance_data()

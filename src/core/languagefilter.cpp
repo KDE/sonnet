@@ -15,7 +15,9 @@
 
 namespace Sonnet
 {
-#define MIN_RELIABILITY 0.1
+// For a word or two the best trigram match is often a wrong language. With a high
+// threshold several candidates remain in that case and the dictionaries decide.
+#define MIN_RELIABILITY 0.5
 #define MAX_ITEMS 5
 
 class LanguageFilterPrivate
