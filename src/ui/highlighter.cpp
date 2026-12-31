@@ -442,9 +442,9 @@ bool Highlighter::eventFilter(QObject *o, QEvent *e)
             || k->key() == Qt::Key_Return) {
             QTimer::singleShot(0, this, SLOT(slotAutoDetection()));
         }
-    } else if (((d->textEdit && (o == d->textEdit->viewport())) //
-                || (d->plainTextEdit && (o == d->plainTextEdit->viewport()))) //
-               && (e->type() == QEvent::MouseButtonPress)) {
+    } else if ((e->type() == QEvent::MouseButtonPress) && //
+               ((d->textEdit && (o == d->textEdit->viewport())) //
+                || (d->plainTextEdit && (o == d->plainTextEdit->viewport())))) {
         // d->autoReady = true;
         if (intraWordEditing()) {
             setIntraWordEditing(false);
