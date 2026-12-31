@@ -23,7 +23,7 @@ msgstr ""
 "Project-Id-Version: kdelibs4\n"
 "Report-Msgid-Bugs-To: http://bugs.kde.org\n"
 "POT-Creation-Date: 2014-03-23 01:50+0000\n"
-"PO-Revision-Date: 2026-11-23 18:16+0300\n"
+"PO-Revision-Date: 2026-12-30 17:06+0300\n"
 "Last-Translator: Emir SARI <emir_sari@icloud.com>\n"
 "Language-Team: Turkish <kde-l10n-tr@kde.org>\n"
 "Language: tr\n"
@@ -31,7 +31,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Lokalize 26.08.2\n"
+"X-Generator: Lokalize 26.12.0\n"
 "X-Qt-Contexts: true\n"
 
 #: core/loader.cpp:175
@@ -52,32 +52,32 @@ msgstr "80"
 #: core/loader.cpp:178
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ise suffixes"
-msgstr "-ise sonekleri"
+msgstr "-ise son ekleri"
 
 #: core/loader.cpp:179
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ize suffixes"
-msgstr "-ize sonekleri"
+msgstr "-ize son ekleri"
 
 #: core/loader.cpp:180
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ise suffixes and with accents"
-msgstr "-ise sonekleri aksanlı"
+msgstr "-ise son ekleri aksanlı"
 
 #: core/loader.cpp:181
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ise suffixes and without accents"
-msgstr "-ise sonekleri aksansız"
+msgstr "-ise son ekleri aksansız"
 
 #: core/loader.cpp:182
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ize suffixes and with accents"
-msgstr "-ize sonekleri aksanlı"
+msgstr "-ize son ekleri aksanlı"
 
 #: core/loader.cpp:183
 msgctxt "Sonnet::Loader|dictionary variant"
 msgid "-ize suffixes and without accents"
-msgstr "-ize sonekleri aksansız"
+msgstr "-ize son ekleri aksansız"
 
 #: core/loader.cpp:184
 msgctxt "Sonnet::Loader|dictionary variant"
